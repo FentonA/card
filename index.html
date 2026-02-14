@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Alf Fenton</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Playfair+Display:wght@400;500&display=swap');
+
+    :root {
+      --bg: #0a0a0a;
+      --green: #6EC990;
+      --green-dim: rgba(110, 201, 144, 0.15);
+      --white: #ffffff;
+      --white-60: rgba(255, 255, 255, 0.6);
+      --white-30: rgba(255, 255, 255, 0.3);
+      --white-08: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--bg);
+      font-family: 'DM Sans', sans-serif;
+      color: var(--white);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Ambient petal glow */
+    .glow-1 {
+      position: fixed;
+      width: 200px;
+      height: 500px;
+      background: radial-gradient(ellipse, rgba(110, 201, 144, 0.08) 0%, transparent 70%);
+      top: -100px;
+      right: -60px;
+      transform: rotate(-35deg);
+      border-radius: 50%;
+      filter: blur(30px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .glow-2 {
+      position: fixed;
+      width: 220px;
+      height: 520px;
+      background: radial-gradient(ellipse, rgba(110, 201, 144, 0.06) 0%, transparent 70%);
+      top: 80px;
+      right: -40px;
+      transform: rotate(-65deg);
+      border-radius: 50%;
+      filter: blur(35px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .glow-3 {
+      position: fixed;
+      width: 200px;
+      height: 480px;
+      background: radial-gradient(ellipse, rgba(110, 201, 144, 0.07) 0%, transparent 70%);
+      bottom: -80px;
+      right: -60px;
+      transform: rotate(-95deg);
+      border-radius: 50%;
+      filter: blur(30px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 420px;
+      padding: 0 24px;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+
+    /* Header */
+    .header {
+      padding-top: 56px;
+      padding-bottom: 40px;
+      opacity: 0;
+      animation: fadeUp 0.6s ease-out 0.1s forwards;
+    }
+
+    .avatar-ring {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--green), rgba(110, 201, 144, 0.3));
+      padding: 2px;
+      margin-bottom: 24px;
+    }
+
+    .avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 32px;
+      color: var(--green);
+      font-weight: 400;
+    }
+
+    .name {
+      font-family: 'Playfair Display', serif;
+      font-size: 36px;
+      font-weight: 400;
+      letter-spacing: 0.5px;
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+
+    .title {
+      font-size: 13px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--green);
+      font-weight: 400;
+      margin-bottom: 6px;
+    }
+
+    .company {
+      font-size: 14px;
+      color: var(--white-60);
+      font-weight: 300;
+    }
+
+    .company a {
+      color: var(--white-60);
+      text-decoration: none;
+      border-bottom: 1px solid var(--white-08);
+      transition: all 0.3s;
+    }
+
+    .company a:hover {
+      color: var(--green);
+      border-color: var(--green);
+    }
+
+    /* Divider */
+    .divider {
+      width: 32px;
+      height: 1px;
+      background: rgba(110, 201, 144, 0.3);
+      margin: 0 0 32px 0;
+      opacity: 0;
+      animation: fadeUp 0.6s ease-out 0.2s forwards;
+    }
+
+    /* Bio */
+    .bio {
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--white-60);
+      font-weight: 300;
+      margin-bottom: 36px;
+      opacity: 0;
+      animation: fadeUp 0.6s ease-out 0.25s forwards;
+    }
+
+    /* Contact links */
+    .contact-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-bottom: 36px;
+      opacity: 0;
+      animation: fadeUp 0.6s ease-out 0.35s forwards;
+    }
+
+    .contact-link {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 0;
+      text-decoration: none;
+      color: var(--white);
+      border-bottom: 1px solid var(--white-08);
+      transition: all 0.3s;
+    }
+
+    .contact-link:last-child {
+      border-bottom: none;
+    }
+
+    .contact-link:hover {
+      color: var(--green);
+    }
+
+    .contact-link:active {
+      opacity: 0.7;
+    }
+
+    .contact-icon {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .contact-icon svg {
+      width: 20px;
+      height: 20px;
+      stroke: var(--green);
+      fill: none;
+      stroke-width: 1.5;
+    }
+
+    .contact-label {
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--white-30);
+      font-weight: 400;
+      margin-bottom: 2px;
+    }
+
+    .contact-value {
+      font-size: 15px;
+      font-weight: 300;
+      letter-spacing: 0.3px;
+    }
+
+    /* Save button */
+    .save-btn {
+      width: 100%;
+      padding: 16px;
+      background: var(--green);
+      color: #0a0a0a;
+      border: none;
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-bottom: 16px;
+      opacity: 0;
+      animation: fadeUp 0.6s ease-out 0.45s forwards;
+    }
+
+    .save-btn:hover {
+      background: #7dd49e;
+      transform: translateY(-1px);
+    }
+
+    .save-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Secondary actions */
+    .secondary-actions {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 40px;
+      opacity: 0;
+      animation: fadeUp 0.6s ease-out 0.5s forwards;
+    }
+
+    .secondary-btn {
+      flex: 1;
+      padding: 13px;
+      background: var(--white-08);
+      color: var(--white-60);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-decoration: none;
+      text-align: center;
+    }
+
+    .secondary-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--white);
+    }
+
+    /* QR section */
+    .qr-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 0;
+      border-top: 1px solid var(--white-08);
+      margin-bottom: 24px;
+      opacity: 0;
+      animation: fadeUp 0.6s ease-out 0.55s forwards;
+    }
+
+    .qr-label {
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--white-30);
+      margin-bottom: 20px;
+    }
+
+    .qr-placeholder {
+      width: 160px;
+      height: 160px;
+      background: #ffffff;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .qr-inner {
+      width: 100%;
+      height: 100%;
+      border: 2px dashed #ccc;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #999;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    /* Footer */
+    .footer {
+      padding: 20px 0 40px;
+      text-align: center;
+      opacity: 0;
+      animation: fadeUp 0.6s ease-out 0.6s forwards;
+    }
+
+    .footer-text {
+      font-size: 11px;
+      color: var(--white-30);
+      letter-spacing: 1px;
+    }
+
+    /* Animations */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--green);
+      color: #0a0a0a;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="glow-1"></div>
+  <div class="glow-2"></div>
+  <div class="glow-3"></div>
+
+  <div class="container">
+
+    <div class="header">
+      <div class="avatar-ring">
+        <div class="avatar">AF</div>
+      </div>
+      <div class="name">Alf Fenton</div>
+      <div class="title">Co-Founder & CTO</div>
+      <div class="company">Building <a href="https://clickk.com" target="_blank">Clickk</a> — interactive video for
+        creators</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="bio">
+      Technical founder. Systems, infrastructure, and product — from architecture to production. Seattle → Bangkok.
+    </div>
+
+    <div class="contact-list">
+      <a href="mailto:alf@clickk.com" class="contact-link">
+        <div class="contact-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+            <polyline points="22,6 12,13 2,6" />
+          </svg>
+        </div>
+        <div>
+          <div class="contact-label">Email</div>
+          <div class="contact-value">alf@clickk.com</div>
+        </div>
+      </a>
+      <a href="tel:+18622766178" class="contact-link">
+        <div class="contact-icon">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
+          </svg>
+        </div>
+        <div>
+          <div class="contact-label">Phone</div>
+          <div class="contact-value">(862) 276-6178</div>
+        </div>
+      </a>
+      <a href="https://clickk.com" target="_blank" class="contact-link">
+        <div class="contact-icon">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="2" y1="12" x2="22" y2="12" />
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+          </svg>
+        </div>
+        <div>
+          <div class="contact-label">Website</div>
+          <div class="contact-value">clickk.com</div>
+        </div>
+      </a>
+      <a href="https://linkedin.com/in/" target="_blank" class="contact-link">
+        <div class="contact-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+            <rect x="2" y="9" width="4" height="12" />
+            <circle cx="4" cy="4" r="2" />
+          </svg>
+        </div>
+        <div>
+          <div class="contact-label">LinkedIn</div>
+          <div class="contact-value">Connect with me</div>
+        </div>
+      </a>
+    </div>
+
+    <button class="save-btn" onclick="saveContact()">Save Contact</button>
+
+    <div class="secondary-actions">
+      <button class="secondary-btn" onclick="shareCard()">Share</button>
+      <a href="https://clickk.com" target="_blank" class="secondary-btn">Visit Clickk</a>
+    </div>
+
+    <div class="qr-section">
+      <div class="qr-label">Scan to connect</div>
+      <div class="qr-placeholder">
+        <div class="qr-inner">QR code<br>goes here</div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div class="footer-text">clickk.com</div>
+    </div>
+
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    function saveContact() {
+      const vcard = `BEGIN:VCARD
+VERSION:3.0
+N:Fenton;Alf;;;
+FN:Alf Fenton
+ORG:Clickk
+TITLE:Co-Founder & CTO
+TEL;TYPE=CELL:+18622766178
+EMAIL:alf@clickk.com
+URL:https://clickk.com
+NOTE:Systems engineer and technical founder. Building Clickk - interactive video for creators.
+END:VCARD`;
+
+      const blob = new Blob([vcard], {type: 'text/vcard'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Alf_Fenton.vcf';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Contact card downloading...');
+    }
+
+    function shareCard() {
+      if (navigator.share) {
+        navigator.share({
+          title: 'Alf Fenton — Co-Founder & CTO, Clickk',
+          text: 'Connect with Alf Fenton',
+          url: window.location.href
+        });
+      } else {
+        navigator.clipboard.writeText(window.location.href).then(() => {
+          showToast('Link copied to clipboard');
+        });
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+  </script>
+
+</body>
+
+</html>
